@@ -1,0 +1,582 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>حجز المنشآت الرياضية</title>
+  <script src="https://unpkg.com/react@18/umd/react.development.js"></script>
+  <script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: #f0f4f8;
+      color: #1a202c;
+      min-height: 100vh;
+    }
+
+    /* ── Header ── */
+    .header {
+      background: linear-gradient(135deg, #1a3a5c 0%, #2563eb 100%);
+      color: white;
+      padding: 0 32px;
+      height: 64px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      box-shadow: 0 2px 12px rgba(0,0,0,0.15);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+    .header-logo { display: flex; align-items: center; gap: 10px; font-size: 20px; font-weight: 700; }
+    .header-logo span { font-size: 26px; }
+    .header-nav { display: flex; gap: 8px; }
+    .nav-btn {
+      background: transparent;
+      border: 1.5px solid rgba(255,255,255,0.4);
+      color: white;
+      padding: 6px 16px;
+      border-radius: 20px;
+      cursor: pointer;
+      font-size: 14px;
+      transition: all 0.2s;
+    }
+    .nav-btn:hover, .nav-btn.active {
+      background: white;
+      color: #1a3a5c;
+      border-color: white;
+    }
+
+    /* ── Layout ── */
+    .container { max-width: 1200px; margin: 0 auto; padding: 28px 20px; }
+
+    /* ── Section Title ── */
+    .section-title {
+      font-size: 22px;
+      font-weight: 700;
+      color: #1a3a5c;
+      margin-bottom: 20px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* ── Facility Cards ── */
+    .facilities-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 20px;
+      margin-bottom: 36px;
+    }
+
+    .facility-card {
+      background: white;
+      border-radius: 16px;
+      overflow: hidden;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.07);
+      transition: transform 0.2s, box-shadow 0.2s;
+      cursor: pointer;
+      border: 2px solid transparent;
+    }
+    .facility-card:hover { transform: translateY(-4px); box-shadow: 0 8px 24px rgba(0,0,0,0.12); }
+    .facility-card.selected { border-color: #2563eb; box-shadow: 0 0 0 3px rgba(37,99,235,0.15); }
+
+    .facility-banner {
+      height: 130px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 56px;
+    }
+    .facility-info { padding: 16px; }
+    .facility-name { font-size: 17px; font-weight: 700; margin-bottom: 4px; }
+    .facility-location { color: #64748b; font-size: 13px; margin-bottom: 10px; display: flex; align-items: center; gap: 4px; }
+    .facility-tags { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 12px; }
+    .tag {
+      background: #eff6ff;
+      color: #2563eb;
+      font-size: 11px;
+      padding: 2px 8px;
+      border-radius: 20px;
+      font-weight: 600;
+    }
+    .facility-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .price { font-size: 16px; font-weight: 700; color: #2563eb; }
+    .price span { font-size: 12px; color: #94a3b8; font-weight: 400; }
+    .avail-badge {
+      font-size: 12px;
+      padding: 3px 10px;
+      border-radius: 12px;
+      font-weight: 600;
+    }
+    .avail-badge.open { background: #dcfce7; color: #16a34a; }
+    .avail-badge.busy { background: #fef9c3; color: #854d0e; }
+
+    /* ── Booking Form ── */
+    .booking-section {
+      background: white;
+      border-radius: 20px;
+      padding: 28px;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.07);
+      margin-bottom: 36px;
+    }
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 18px;
+      margin-bottom: 20px;
+    }
+    .form-group { display: flex; flex-direction: column; gap: 6px; }
+    .form-group label { font-size: 13px; font-weight: 600; color: #374151; }
+    .form-group input, .form-group select {
+      padding: 10px 14px;
+      border: 1.5px solid #e2e8f0;
+      border-radius: 10px;
+      font-size: 14px;
+      outline: none;
+      transition: border-color 0.2s;
+      background: #f8fafc;
+      font-family: inherit;
+    }
+    .form-group input:focus, .form-group select:focus { border-color: #2563eb; background: white; }
+
+    .selected-facility-badge {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: #eff6ff;
+      border: 1.5px solid #bfdbfe;
+      padding: 10px 16px;
+      border-radius: 10px;
+      margin-bottom: 18px;
+      font-size: 14px;
+      font-weight: 600;
+      color: #1e40af;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #2563eb, #1d4ed8);
+      color: white;
+      border: none;
+      padding: 12px 28px;
+      border-radius: 12px;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: opacity 0.2s, transform 0.1s;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .btn-primary:hover { opacity: 0.9; transform: translateY(-1px); }
+    .btn-primary:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+    .btn-danger {
+      background: #fee2e2;
+      color: #dc2626;
+      border: none;
+      padding: 6px 14px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+    .btn-danger:hover { background: #fecaca; }
+
+    /* ── Toast ── */
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: #1a3a5c;
+      color: white;
+      padding: 12px 24px;
+      border-radius: 12px;
+      font-size: 14px;
+      font-weight: 600;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.2);
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.3s;
+      z-index: 999;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+    .toast.success { background: #16a34a; }
+    .toast.error { background: #dc2626; }
+
+    /* ── Bookings Table ── */
+    .bookings-section {
+      background: white;
+      border-radius: 20px;
+      padding: 28px;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.07);
+    }
+    .bookings-empty {
+      text-align: center;
+      padding: 48px 20px;
+      color: #94a3b8;
+    }
+    .bookings-empty div { font-size: 48px; margin-bottom: 12px; }
+    table { width: 100%; border-collapse: collapse; }
+    th {
+      text-align: right;
+      padding: 10px 14px;
+      font-size: 13px;
+      color: #64748b;
+      border-bottom: 2px solid #f1f5f9;
+      font-weight: 600;
+    }
+    td {
+      padding: 14px;
+      font-size: 14px;
+      border-bottom: 1px solid #f1f5f9;
+      vertical-align: middle;
+    }
+    tr:last-child td { border-bottom: none; }
+    tr:hover td { background: #f8fafc; }
+
+    .status-badge {
+      padding: 3px 10px;
+      border-radius: 12px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+    .status-confirmed { background: #dcfce7; color: #16a34a; }
+    .status-pending   { background: #fef9c3; color: #854d0e; }
+    .status-cancelled { background: #fee2e2; color: #dc2626; }
+
+    /* ── Stats ── */
+    .stats-row {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+      gap: 16px;
+      margin-bottom: 28px;
+    }
+    .stat-card {
+      background: white;
+      border-radius: 14px;
+      padding: 18px 20px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+    .stat-icon {
+      width: 46px; height: 46px;
+      border-radius: 12px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 22px;
+    }
+    .stat-value { font-size: 22px; font-weight: 800; color: #1a3a5c; }
+    .stat-label { font-size: 12px; color: #64748b; font-weight: 500; }
+
+    @media (max-width: 640px) {
+      .header { padding: 0 16px; }
+      .header-logo { font-size: 16px; }
+      table { font-size: 12px; }
+      th, td { padding: 10px 8px; }
+    }
+  </style>
+</head>
+<body>
+<div id="root"></div>
+
+<script type="text/babel">
+const { useState, useEffect } = React;
+
+/* ── Data ── */
+const FACILITIES = [
+  { id: 1, name: "ملعب كرة القدم A", emoji: "⚽", color: "#dcfce7", location: "الحي الشمالي", tags: ["11 لاعب", "عشب طبيعي"], price: 200, status: "open" },
+  { id: 2, name: "ملعب كرة السلة", emoji: "🏀", color: "#fef3c7", location: "المجمع الرياضي", tags: ["5 لاعبين", "داخلي"], price: 150, status: "open" },
+  { id: 3, name: "ملعب التنس", emoji: "🎾", color: "#ede9fe", location: "النادي الرياضي", tags: ["مزدوج", "خارجي"], price: 100, status: "busy" },
+  { id: 4, name: "حمام السباحة", emoji: "🏊", color: "#dbeafe", location: "المركز الأولمبي", tags: ["8 مسارات", "مغطى"], price: 80, status: "open" },
+  { id: 5, name: "قاعة الجيم", emoji: "🏋️", color: "#fee2e2", location: "النادي الصحي", tags: ["أجهزة حديثة", "داخلي"], price: 50, status: "open" },
+  { id: 6, name: "ملعب الاسكواش", emoji: "🏸", color: "#fce7f3", location: "المجمع الرياضي", tags: ["فردي/زوجي", "مكيف"], price: 90, status: "busy" },
+];
+
+const TIME_SLOTS = ["08:00", "09:00", "10:00", "11:00", "12:00", "13:00", "14:00", "15:00", "16:00", "17:00", "18:00", "19:00", "20:00"];
+
+/* ── Toast Hook ── */
+function useToast() {
+  const [toast, setToast] = useState({ show: false, msg: "", type: "success" });
+  const show = (msg, type = "success") => {
+    setToast({ show: true, msg, type });
+    setTimeout(() => setToast(t => ({ ...t, show: false })), 3000);
+  };
+  return [toast, show];
+}
+
+/* ── App ── */
+function App() {
+  const [page, setPage]           = useState("home");          // "home" | "bookings"
+  const [selected, setSelected]   = useState(null);
+  const [bookings, setBookings]   = useState([]);
+  const [form, setForm]           = useState({ date: "", time: "", duration: "1", name: "", phone: "" });
+  const [toast, showToast]        = useToast();
+
+  const today = new Date().toISOString().split("T")[0];
+
+  const handleBook = () => {
+    if (!selected)           return showToast("اختر منشأة أولاً", "error");
+    if (!form.date)          return showToast("أدخل التاريخ", "error");
+    if (!form.time)          return showToast("اختر الوقت", "error");
+    if (!form.name.trim())   return showToast("أدخل اسمك", "error");
+    if (!form.phone.trim())  return showToast("أدخل رقم هاتفك", "error");
+
+    const newBooking = {
+      id: Date.now(),
+      facility: selected,
+      ...form,
+      status: "confirmed",
+      total: selected.price * parseInt(form.duration),
+    };
+    setBookings(prev => [newBooking, ...prev]);
+    setForm({ date: "", time: "", duration: "1", name: "", phone: "" });
+    setSelected(null);
+    showToast("✅ تم الحجز بنجاح!", "success");
+    setTimeout(() => setPage("bookings"), 1200);
+  };
+
+  const cancelBooking = (id) => {
+    setBookings(prev => prev.map(b => b.id === id ? { ...b, status: "cancelled" } : b));
+    showToast("تم إلغاء الحجز", "error");
+  };
+
+  const confirmed = bookings.filter(b => b.status === "confirmed").length;
+  const revenue   = bookings.filter(b => b.status === "confirmed").reduce((s, b) => s + b.total, 0);
+
+  return (
+    <>
+      {/* Header */}
+      <header className="header">
+        <div className="header-logo">
+          <span>🏟️</span>
+          <span>SportBook</span>
+        </div>
+        <nav className="header-nav">
+          <button className={`nav-btn ${page === "home" ? "active" : ""}`} onClick={() => setPage("home")}>
+            🏠 الرئيسية
+          </button>
+          <button className={`nav-btn ${page === "bookings" ? "active" : ""}`} onClick={() => setPage("bookings")}>
+            📋 حجوزاتي {bookings.length > 0 && `(${bookings.length})`}
+          </button>
+        </nav>
+      </header>
+
+      <div className="container">
+
+        {/* Stats */}
+        <div className="stats-row">
+          <div className="stat-card">
+            <div className="stat-icon" style={{ background: "#eff6ff" }}>🏟️</div>
+            <div>
+              <div className="stat-value">{FACILITIES.length}</div>
+              <div className="stat-label">منشأة متاحة</div>
+            </div>
+          </div>
+          <div className="stat-card">
+            <div className="stat-icon" style={{ background: "#dcfce7" }}>✅</div>
+            <div>
+              <div className="stat-value">{confirmed}</div>
+              <div className="stat-label">حجز مؤكد</div>
+            </div>
+          </div>
+          <div className="stat-card">
+            <div className="stat-icon" style={{ background: "#fef3c7" }}>💰</div>
+            <div>
+              <div className="stat-value">{revenue}</div>
+              <div className="stat-label">إجمالي (ر.س)</div>
+            </div>
+          </div>
+          <div className="stat-card">
+            <div className="stat-icon" style={{ background: "#fce7f3" }}>🏅</div>
+            <div>
+              <div className="stat-value">{FACILITIES.filter(f => f.status === "open").length}</div>
+              <div className="stat-label">منشأة مفتوحة</div>
+            </div>
+          </div>
+        </div>
+
+        {/* ── HOME PAGE ── */}
+        {page === "home" && (
+          <>
+            {/* Facilities */}
+            <div className="section-title">🏟️ اختر المنشأة</div>
+            <div className="facilities-grid">
+              {FACILITIES.map(f => (
+                <div
+                  key={f.id}
+                  className={`facility-card ${selected?.id === f.id ? "selected" : ""}`}
+                  onClick={() => setSelected(selected?.id === f.id ? null : f)}
+                >
+                  <div className="facility-banner" style={{ background: f.color }}>
+                    {f.emoji}
+                  </div>
+                  <div className="facility-info">
+                    <div className="facility-name">{f.name}</div>
+                    <div className="facility-location">📍 {f.location}</div>
+                    <div className="facility-tags">
+                      {f.tags.map(t => <span key={t} className="tag">{t}</span>)}
+                    </div>
+                    <div className="facility-footer">
+                      <div className="price">{f.price} ر.س <span>/ ساعة</span></div>
+                      <span className={`avail-badge ${f.status === "open" ? "open" : "busy"}`}>
+                        {f.status === "open" ? "متاح" : "مشغول"}
+                      </span>
+                    </div>
+                  </div>
+                </div>
+              ))}
+            </div>
+
+            {/* Booking Form */}
+            <div className="booking-section">
+              <div className="section-title">📅 تفاصيل الحجز</div>
+
+              {selected && (
+                <div className="selected-facility-badge">
+                  <span style={{ fontSize: 22 }}>{selected.emoji}</span>
+                  <span>تم اختيار: {selected.name} — {selected.price} ر.س/ساعة</span>
+                </div>
+              )}
+
+              <div className="form-grid">
+                <div className="form-group">
+                  <label>الاسم الكامل</label>
+                  <input
+                    type="text"
+                    placeholder="أدخل اسمك"
+                    value={form.name}
+                    onChange={e => setForm({ ...form, name: e.target.value })}
+                  />
+                </div>
+                <div className="form-group">
+                  <label>رقم الهاتف</label>
+                  <input
+                    type="tel"
+                    placeholder="05xxxxxxxx"
+                    value={form.phone}
+                    onChange={e => setForm({ ...form, phone: e.target.value })}
+                  />
+                </div>
+                <div className="form-group">
+                  <label>تاريخ الحجز</label>
+                  <input
+                    type="date"
+                    min={today}
+                    value={form.date}
+                    onChange={e => setForm({ ...form, date: e.target.value })}
+                  />
+                </div>
+                <div className="form-group">
+                  <label>وقت البدء</label>
+                  <select value={form.time} onChange={e => setForm({ ...form, time: e.target.value })}>
+                    <option value="">-- اختر الوقت --</option>
+                    {TIME_SLOTS.map(t => <option key={t} value={t}>{t}</option>)}
+                  </select>
+                </div>
+                <div className="form-group">
+                  <label>المدة (ساعات)</label>
+                  <select value={form.duration} onChange={e => setForm({ ...form, duration: e.target.value })}>
+                    {[1,2,3,4].map(h => <option key={h} value={h}>{h} ساعة{h > 1 ? "ات" : ""}</option>)}
+                  </select>
+                </div>
+              </div>
+
+              {selected && form.duration && (
+                <div style={{ marginBottom: 16, padding: "10px 16px", background: "#f0fdf4", borderRadius: 10, fontSize: 14, color: "#16a34a", fontWeight: 600 }}>
+                  💰 الإجمالي: {selected.price * parseInt(form.duration)} ريال سعودي
+                </div>
+              )}
+
+              <button className="btn-primary" onClick={handleBook}>
+                ✅ تأكيد الحجز
+              </button>
+            </div>
+          </>
+        )}
+
+        {/* ── BOOKINGS PAGE ── */}
+        {page === "bookings" && (
+          <div className="bookings-section">
+            <div className="section-title">📋 سجل الحجوزات</div>
+            {bookings.length === 0 ? (
+              <div className="bookings-empty">
+                <div>📭</div>
+                <p>لا توجد حجوزات بعد</p>
+                <button className="btn-primary" style={{ margin: "16px auto 0", display: "flex" }} onClick={() => setPage("home")}>
+                  + احجز الآن
+                </button>
+              </div>
+            ) : (
+              <div style={{ overflowX: "auto" }}>
+                <table>
+                  <thead>
+                    <tr>
+                      <th>#</th>
+                      <th>المنشأة</th>
+                      <th>الاسم</th>
+                      <th>التاريخ</th>
+                      <th>الوقت</th>
+                      <th>المدة</th>
+                      <th>الإجمالي</th>
+                      <th>الحالة</th>
+                      <th>إجراء</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {bookings.map((b, i) => (
+                      <tr key={b.id}>
+                        <td style={{ color: "#94a3b8", fontWeight: 600 }}>{i + 1}</td>
+                        <td>
+                          <span style={{ marginLeft: 6 }}>{b.facility.emoji}</span>
+                          {b.facility.name}
+                        </td>
+                        <td>{b.name}</td>
+                        <td>{b.date}</td>
+                        <td>{b.time}</td>
+                        <td>{b.duration} ساعة</td>
+                        <td style={{ fontWeight: 700, color: "#2563eb" }}>{b.total} ر.س</td>
+                        <td>
+                          <span className={`status-badge status-${b.status}`}>
+                            {b.status === "confirmed" ? "مؤكد" : b.status === "pending" ? "معلق" : "ملغى"}
+                          </span>
+                        </td>
+                        <td>
+                          {b.status === "confirmed" && (
+                            <button className="btn-danger" onClick={() => cancelBooking(b.id)}>إلغاء</button>
+                          )}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            )}
+          </div>
+        )}
+      </div>
+
+      {/* Toast */}
+      <div className={`toast ${toast.type} ${toast.show ? "show" : ""}`}>
+        {toast.msg}
+      </div>
+    </>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById("root")).render(<App />);
+</script>
+</body>
+</html>
